@@ -17,19 +17,22 @@ export async function POST(request) {
 
     const contact = await Contact.create(validated);
 
+    const fullName = `${validated.firstName} ${validated.lastName}`;
+
     // ADMIN EMAIL
 
     await resend.emails.send({
       from: process.env.EMAIL_FROM,
       to: process.env.ADMIN_EMAIL,
-      subject: `New Contact Inquiry - ${validated.name}`,
+      subject: `New Contact Inquiry - ${fullName}`,
       html: `
         <h2>New Contact Submission</h2>
 
-        <p><strong>Name:</strong> ${validated.name}</p>
+        <p><strong>Name:</strong> ${fullName}</p>
         <p><strong>Email:</strong> ${validated.email}</p>
         <p><strong>Phone:</strong> ${validated.phone || "N/A"}</p>
-        <p><strong>Company:</strong> ${validated.company || "N/A"}</p>
+        <p><strong>Practice:</strong> ${validated.practiceName || "N/A"}</p>
+        <p><strong>Providers:</strong> ${validated.providers || "N/A"}</p>
 
         <hr />
 
@@ -44,7 +47,7 @@ export async function POST(request) {
       to: validated.email,
       subject: "We Received Your Inquiry",
       html: `
-        <h2>Thank You ${validated.name}</h2>
+        <h2>Thank You ${validated.firstName}</h2>
 
         <p>
           We have received your inquiry successfully.

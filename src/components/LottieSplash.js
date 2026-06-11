@@ -1,29 +1,52 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useLayoutEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import Lottie from "lottie-react";
-import Logo from "./Logo";
+
+const SPLASH_DURATION = 4000;
+const FADE_DURATION = 600;
 
 export default function LottieSplash() {
-  const [phase, setPhase] = useState("hidden");
+  const [phase, setPhase] = useState("idle");
   const [data, setData] = useState(null);
+  const [ringEl, setRingEl] = useState(null);
 
-  useEffect(() => {
-    if (sessionStorage.getItem("synovo-splash-seen")) return;
+  useLayoutEffect(() => {
+    const html = document.documentElement;
+    const instant = document.getElementById("splash-instant");
+    const ring = instant?.querySelector(".splash-lottie-ring");
+
+    if (sessionStorage.getItem("synovo-splash-seen")) {
+      html.classList.remove("splash-active");
+      instant?.remove();
+      setPhase("done");
+      return;
+    }
+
+    if (ring) {
+      ring.classList.remove("splash-lottie-ring--loading");
+      setRingEl(ring);
+    }
+
+    setPhase("active");
+    instant?.classList.add("splash-instant--active");
+
+    const exitTimer = setTimeout(() => {
+      instant?.classList.add("splash-instant--exit");
+    }, SPLASH_DURATION - FADE_DURATION);
+
+    const hideTimer = setTimeout(() => {
+      sessionStorage.setItem("synovo-splash-seen", "1");
+      html.classList.remove("splash-active");
+      instant?.remove();
+      setPhase("done");
+    }, SPLASH_DURATION);
 
     fetch("/lottie/medical-lab.json")
       .then((r) => r.json())
-      .then((json) => {
-        setData(json);
-        setPhase("enter");
-      })
+      .then((json) => setData(json))
       .catch(() => {});
-
-    const exitTimer = setTimeout(() => setPhase("exit"), 3200);
-    const hideTimer = setTimeout(() => {
-      setPhase("hidden");
-      sessionStorage.setItem("synovo-splash-seen", "1");
-    }, 3800);
 
     return () => {
       clearTimeout(exitTimer);
@@ -31,24 +54,12 @@ export default function LottieSplash() {
     };
   }, []);
 
-  if (phase === "hidden" || !data) return null;
+  if (phase === "done" || !ringEl) return null;
 
-  return (
-    <div className={`lottie-splash lottie-splash--${phase}`} role="presentation" aria-hidden="true">
-      <div className="splash-gradient-bg" />
-      <div className="splash-orb splash-orb--1" />
-      <div className="splash-orb splash-orb--2" />
-      <div className="lottie-splash-inner">
-        <Logo variant="light" size="splash" />
-        <div className="splash-lottie-ring">
-          <Lottie animationData={data} loop className="splash-lottie" />
-        </div>
-        <p className="splash-text">SynovoLabsCare</p>
-        <p className="splash-tagline">Science Meets Compassionate Care</p>
-        <div className="splash-progress">
-          <div className="splash-progress-bar" />
-        </div>
-      </div>
-    </div>
+  if (!data) return null;
+
+  return createPortal(
+    <Lottie animationData={data} loop className="splash-lottie" />,
+    ringEl
   );
 }

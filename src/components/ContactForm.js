@@ -18,35 +18,72 @@ export default function ContactForm() {
   const [success, setSuccess] = useState(false);
 
   function handleChange(e) {
-    setForm({
-      ...form,
-      [e.target.name]: e.target.value,
-    });
+    const { name, value } = e.target;
 
-    setErrors({
-      ...errors,
-      [e.target.name]: "",
-    });
+    setForm((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+
+    if (errors[name]) {
+      setErrors((prev) => ({
+        ...prev,
+        [name]: "",
+      }));
+    }
   }
 
   function validate() {
     const newErrors = {};
 
-    if (form.firstName.trim().length < 2) {
+    const firstName = form.firstName.trim();
+    const lastName = form.lastName.trim();
+    const email = form.email.trim();
+    const phone = form.phone.trim();
+    const message = form.message.trim();
+
+    if (!firstName) {
       newErrors.firstName = "First name is required";
+    } else if (firstName.length < 2) {
+      newErrors.firstName =
+        "First name must be at least 2 characters";
     }
 
-    if (form.lastName.trim().length < 2) {
+    if (!lastName) {
       newErrors.lastName = "Last name is required";
+    } else if (lastName.length < 2) {
+      newErrors.lastName =
+        "Last name must be at least 2 characters";
     }
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
-      newErrors.email = "Valid email required";
+    if (!email) {
+      newErrors.email = "Email is required";
+    } else if (
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+    ) {
+      newErrors.email =
+        "Please enter a valid email address";
     }
 
-    if (form.message.trim().length < 10) {
+    if (phone) {
+      const cleanedPhone = phone.replace(/\D/g, "");
+
+      if (cleanedPhone.length < 10) {
+        newErrors.phone =
+          "Please enter a valid phone number";
+      }
+    }
+
+    if (!form.providers) {
+      newErrors.providers =
+        "Please select number of providers";
+    }
+
+    if (!message) {
+      newErrors.message = "Message is required";
+    } else if (message.length < 20) {
       newErrors.message =
-        "Message must be at least 10 characters";
+        "Message must be at least 20 characters";
     }
 
     setErrors(newErrors);
@@ -57,9 +94,11 @@ export default function ContactForm() {
   async function handleSubmit(e) {
     e.preventDefault();
 
+    if (loading) return;
     if (!validate()) return;
 
     setLoading(true);
+    setSuccess(false);
 
     try {
       const response = await fetch("/api/contact", {
@@ -72,7 +111,7 @@ export default function ContactForm() {
 
       const data = await response.json();
 
-      if (!data.success) {
+      if (!response.ok || !data.success) {
         throw new Error(
           data.message || "Failed to submit form"
         );
@@ -92,7 +131,7 @@ export default function ContactForm() {
 
       setErrors({});
     } catch (error) {
-      alert(error.message || "Something went wrong");
+      alert(error.message);
     } finally {
       setLoading(false);
     }
@@ -102,6 +141,7 @@ export default function ContactForm() {
     <form
       className="contact-form"
       onSubmit={handleSubmit}
+      noValidate
     >
       <h2>Send us a message</h2>
 
@@ -112,68 +152,67 @@ export default function ContactForm() {
       <div className="form-row">
         <div className="form-group">
           <input
-            className="input"
+            className={`input ${
+              errors.firstName ? "input-error" : ""
+            }`}
             type="text"
             name="firstName"
             placeholder="First Name"
             value={form.firstName}
             onChange={handleChange}
-            required
           />
-
-          {errors.firstName && (
-            <span className="error">
-              {errors.firstName}
-            </span>
-          )}
+          <div className="error">
+            {errors.firstName || "\u00A0"}
+          </div>
         </div>
 
         <div className="form-group">
           <input
-            className="input"
+            className={`input ${
+              errors.lastName ? "input-error" : ""
+            }`}
             type="text"
             name="lastName"
             placeholder="Last Name"
             value={form.lastName}
             onChange={handleChange}
-            required
           />
-
-          {errors.lastName && (
-            <span className="error">
-              {errors.lastName}
-            </span>
-          )}
+          <div className="error">
+            {errors.lastName || "\u00A0"}
+          </div>
         </div>
       </div>
 
       <div className="form-group">
         <input
-          className="input"
+          className={`input ${
+            errors.email ? "input-error" : ""
+          }`}
           type="email"
           name="email"
           placeholder="Work Email"
           value={form.email}
           onChange={handleChange}
-          required
         />
-
-        {errors.email && (
-          <span className="error">
-            {errors.email}
-          </span>
-        )}
+        <div className="error">
+          {errors.email || "\u00A0"}
+        </div>
       </div>
 
       <div className="form-group">
         <input
-          className="input"
+          className={`input ${
+            errors.phone ? "input-error" : ""
+          }`}
           type="tel"
           name="phone"
           placeholder="Phone Number"
           value={form.phone}
           onChange={handleChange}
         />
+        <div className="error">
+          {errors.phone || "\u00A0"}
+        </div>
       </div>
 
       <div className="form-group">
@@ -185,42 +224,51 @@ export default function ContactForm() {
           value={form.practiceName}
           onChange={handleChange}
         />
+        <div className="error">&nbsp;</div>
       </div>
 
       <div className="form-group">
         <select
-          className="input"
+          className={`input ${
+            errors.providers ? "input-error" : ""
+          }`}
           name="providers"
           value={form.providers}
           onChange={handleChange}
         >
-          <option value="" disabled>
-            Number of Providers
+          <option value="">
+            Select Number of Providers
           </option>
-
           <option value="1">1</option>
           <option value="2-5">2–5</option>
           <option value="6-15">6–15</option>
           <option value="16+">16+</option>
         </select>
+
+        <div className="error">
+          {errors.providers || "\u00A0"}
+        </div>
       </div>
 
       <div className="form-group">
         <textarea
-          className="textarea"
+          className={`textarea ${
+            errors.message ? "input-error" : ""
+          }`}
           name="message"
           placeholder="How can SynovoLabsCare help?"
-          rows={4}
+          rows={5}
           value={form.message}
           onChange={handleChange}
-          required
         />
 
-        {errors.message && (
-          <span className="error">
-            {errors.message}
-          </span>
-        )}
+        <div className="char-counter">
+          {form.message.length}/1000
+        </div>
+
+        <div className="error">
+          {errors.message || "\u00A0"}
+        </div>
       </div>
 
       <button
@@ -232,16 +280,7 @@ export default function ContactForm() {
       </button>
 
       {success && (
-        <div
-          style={{
-            marginTop: "15px",
-            padding: "12px",
-            borderRadius: "10px",
-            background: "#e8f5e9",
-            color: "#2e7d32",
-            fontWeight: "500",
-          }}
-        >
+        <div className="form-success">
           Thank you! Your inquiry has been submitted
           successfully. We will contact you soon.
         </div>

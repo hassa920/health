@@ -6,6 +6,22 @@ import { useEffect, useState } from "react";
 import { brand, navMenus } from "../data/content";
 import Logo from "./Logo";
 
+function NavChevron({ open = false }) {
+  return (
+    <span className={`nav-chevron${open ? " open" : ""}`} aria-hidden="true">
+      <svg viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path
+          d="M2.5 4.5L6 8L9.5 4.5"
+          stroke="currentColor"
+          strokeWidth="1.75"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    </span>
+  );
+}
+
 export default function Header() {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
@@ -60,10 +76,11 @@ export default function Header() {
                     href={item.href}
                     className={`nav-link nav-link--has-menu${isActive(item.href) ? " active" : ""}`}
                   >
-                    {item.label} <span className="nav-chevron">▾</span>
+                    {item.label}
+                    <NavChevron open={activeDropdown === item.label} />
                   </Link>
                   {activeDropdown === item.label && (
-                    <div className="dropdown-panel">
+                    <div className="dropdown-panel" role="menu">
                       {item.children.map((child) => (
                         <Link key={child.href} href={child.href} className="dropdown-item">
                           <strong>{child.label}</strong>
@@ -109,7 +126,7 @@ export default function Header() {
                   onClick={() => setMobileExpanded(mobileExpanded === item.label ? null : item.label)}
                 >
                   {item.label}
-                  <span className={`nav-chevron${mobileExpanded === item.label ? " up" : ""}`}>▾</span>
+                  <NavChevron open={mobileExpanded === item.label} />
                 </button>
                 {mobileExpanded === item.label && (
                   <div className="mobile-submenu">
