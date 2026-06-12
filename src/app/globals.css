@@ -162,6 +162,8 @@ select.input {
   align-items: center;
   height: var(--header-top);
   gap: 16px;
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
 }
 
 .header-tagline {
@@ -193,18 +195,18 @@ select.input {
 .header-main {
   background: linear-gradient(
     135deg,
-    rgba(255,255,255,0.97) 0%,
-    rgba(232,244,236,0.98) 45%,
-    rgba(220,242,230,0.97) 100%
+    var(--teal-dark),
+    var(--teal),
+    var(--green-dark),
+    var(--green)
   );
-
-  background-size: 250% 250%;
-  animation: headerGradientShift 15s ease infinite;
+  background-size: 300% 300%;
+  animation: headerGradientShift 12s ease infinite;
 
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
 
-  border-bottom: 1px solid rgba(108, 182, 68, 0.15);
+  border-bottom: 1px solid rgba(108, 182, 68, 0.35);
 
   transition: all 0.35s var(--ease-out-expo);
 }
@@ -212,27 +214,20 @@ select.input {
 .site-header.scrolled .header-main {
   background: linear-gradient(
     135deg,
-    rgba(248,252,249,0.98) 0%,
-    rgba(230,245,236,0.99) 50%,
-    rgba(240,248,246,0.98) 100%
+    var(--teal-dark),
+    var(--teal),
+    var(--green-dark),
+    var(--green)
   );
-
-  background-size: 250% 250%;
-  animation: headerGradientShift 15s ease infinite;
+  background-size: 300% 300%;
+  animation: headerGradientShift 12s ease infinite;
 
   box-shadow:
     0 10px 40px rgba(0, 54, 72, 0.08),
     0 1px 0 rgba(108, 182, 68, 0.12);
 }
 
-.site-header.scrolled .header-main {
-  background: linear-gradient(
-    135deg,
-    rgba(250,253,251,0.98) 0%,
-    rgba(240,248,244,0.98) 50%,
-    rgba(234,246,249,0.98) 100%
-  );
-}
+
 
 
 .header-main-inner {
@@ -241,6 +236,8 @@ select.input {
   justify-content: space-between;
   height: var(--header-main);
   gap: 28px;
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
 }
 
 .brand {
@@ -248,6 +245,7 @@ select.input {
   align-items: center;
   flex-shrink: 0;
   transition: transform 0.35s ease;
+  min-width: 0;
 }
 
 .brand:hover {
@@ -277,7 +275,7 @@ select.input {
 
   font-weight: 600;
   font-size: 0.92rem;
-  color: var(--text-body);
+  color: var(--white);
 
   transition:
     color 0.3s ease,
@@ -287,12 +285,13 @@ select.input {
 
 .nav-link:hover {
   color: var(--teal);
-  background: rgba(108,182,68,0.08);
+  /* background: rgba(108,182,68,0.08); */
+  color: white;
  
 }
 
 .nav-link.active {
-  color: var(--teal);
+  color: white;
 
 
 }
@@ -323,7 +322,7 @@ select.input {
   width: 18px;
   height: 18px;
 
-  color: var(--teal);
+  color: var(--white);
   opacity: 0.65;
 
   transition:
@@ -448,10 +447,15 @@ select.input {
   width: 24px;
   height: 2px;
   border-radius: 999px;
-  background: var(--teal);
+  background: var(--white);   /* was var(--teal) — invisible on dark bg */
   transition: all 0.3s ease;
 }
-
+.brand-text-lockup {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+  min-width: 0;          /* allows flex children to shrink */
+}
 .hamburger.open span:nth-child(1) {
   transform: rotate(45deg) translate(5px, 5px);
 }
@@ -470,7 +474,8 @@ select.input {
   left: 0;
 
   width: 100%;
-  height: calc(100vh - var(--header-total));
+  max-height: min(calc(100vh - var(--header-total)), 560px);
+  height: auto;
 
   background: linear-gradient(
     180deg,
@@ -484,7 +489,12 @@ select.input {
   transition: transform 0.4s var(--ease-out-expo);
 
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   z-index: 999;
+
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  border-bottom: 1px solid rgba(108, 182, 68, 0.15);
 }
 
 .mobile-nav.open {
@@ -493,6 +503,7 @@ select.input {
 
 .mobile-nav-inner {
   padding: 28px 24px;
+  padding-bottom: max(28px, env(safe-area-inset-bottom, 28px));
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -1097,7 +1108,10 @@ html.splash-active .splash-progress-bar {
   .service-overview-card { grid-template-columns: 1fr; }
   .stats-grid { grid-template-columns: repeat(2, 1fr); }
   .footer-grid { grid-template-columns: 1fr 1fr; }
-  .header-tagline { display: none; }
+  .header-tagline {
+    font-size: 0.78rem;
+    max-width: 50vw;
+  }
 }
 
 @media (max-width: 600px) {
@@ -1126,3 +1140,172 @@ html.splash-active .splash-progress-bar {
   animation: fadeUp 0.5s var(--ease-out-expo) both;
 }
 .error { color: #c0392b; font-size: 0.82rem; margin-bottom: 30px;  }
+/* * Tablet: 601px – 900px */ 
+@media (max-width: 900px) {
+  :root {
+    --header-main: 80px;   /* tighter on tablet */
+  }
+
+  .header-actions .btn-primary {
+    display: none;
+  }
+
+  .desktop-nav { display: none; }
+  .hamburger   { display: flex; }
+
+  /* brand name: slightly smaller so it doesn't crowd the hamburger */
+  .brand-name-text {
+    font-size: 1rem !important;
+  }
+  .brand-tagline-text {
+    font-size: 0.72rem !important;   /* keep sub-tagline visible but compact on tablet */
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+
+  .home-hero-inner, .page-hero-inner, .story-grid,
+  .service-row, .contact-grid, .detail-grid         { grid-template-columns: 1fr; }
+
+  .service-row.reverse .service-row-image,
+  .service-row.reverse .service-row-text            { order: unset; }
+
+  .feature-grid, .values-grid, .team-grid,
+  .process-grid, .blog-grid, .testimonials-grid     { grid-template-columns: 1fr 1fr; }
+
+  .testimonials-grid--full, .blog-grid--full,
+  .services-overview-grid, .specialty-overview-grid { grid-template-columns: 1fr; }
+
+  .service-overview-card  { grid-template-columns: 1fr; }
+  .stats-grid             { grid-template-columns: repeat(2, 1fr); }
+  .footer-grid            { grid-template-columns: 1fr 1fr; }
+  .header-tagline {
+    font-size: 0.74rem;
+    max-width: 46vw;
+  }
+}
+
+/* Mobile: ≤ 600px */
+@media (max-width: 600px) {
+  :root {
+    --header-top:   36px;   /* slightly tighter top bar */
+    --header-main:  68px;   /* compact on mobile */
+  }
+
+  /* logo: smaller on mobile */
+  .header-main .brand img {
+    height: 36px !important;
+    width: auto !important;
+  }
+
+  /* brand name: readable but not oversized */
+  .brand-name-text {
+    font-size: 0.9rem !important;
+  }
+  .brand-tagline-text {
+    font-size: 0.66rem !important;   /* keep visible, just compact */
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+
+  /* top bar: tighten links */
+  .header-top-links {
+    gap: 10px;
+    font-size: 0.72rem;
+  }
+
+  .header-tagline {
+    font-size: 0.72rem;
+    max-width: 42vw;
+  }
+
+  /* mobile nav: full-bleed, comfortable tap targets */
+  .mobile-nav-link,
+  .mobile-accordion-btn {
+    padding: 18px 0;        /* taller tap targets on touch */
+    font-size: 1rem;
+  }
+
+  .mobile-submenu a {
+    padding: 10px 0;        /* easier to tap sub-items */
+    font-size: 0.9rem;
+  }
+
+  /* CTA button in mobile nav: full width, good height */
+  .mobile-nav-inner .btn-primary {
+    margin-top: 12px;
+    padding: 14px 20px;
+    font-size: 1rem;
+  }
+
+  .section           { padding: 56px 0; }
+
+  .feature-grid, .values-grid, .team-grid,
+  .process-grid, .stats-grid, .blog-grid,
+  .testimonials-grid, .testimonials-grid--full      { grid-template-columns: 1fr; }
+
+  .footer-grid       { grid-template-columns: 1fr; }
+  .form-row          { grid-template-columns: 1fr; }
+  .cta-band-inner    { flex-direction: column; text-align: center; }
+
+  .brand-logo--default { height: 80px !important; }
+  .brand-logo--footer  { height: 72px !important; }
+  .splash-lottie-ring,
+  .splash-lottie       { width: 140px; height: 140px; }
+
+  /* mobile nav: keep it from covering the whole viewport */
+  .mobile-nav {
+    max-height: min(calc(100vh - var(--header-total)), 80vh);
+  }
+}
+
+/* Very small phones: ≤ 380px */
+@media (max-width: 380px) {
+  :root {
+    --header-top: 60px;
+    --header-main: 60px;
+  }
+
+  .header-main .brand img {
+    height: 30px !important;
+  }
+
+  .brand-name-text {
+    font-size: 0.82rem !important;
+  }
+
+  .brand-tagline-text {
+    font-size: 0.6rem !important;
+  }
+
+  /* stack tagline + links so both stay visible instead of hiding either */
+  .header-top-inner {
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 2px;
+    height: auto;
+    padding: 6px 0;
+    text-align: center;
+  }
+
+  .header-tagline {
+    max-width: 100%;
+    white-space: normal;
+    font-size: 0.68rem;
+    text-align: center;
+  }
+
+  .header-top-links {
+    font-size: 0.66rem;
+    gap: 10px;
+  }
+
+  /* mobile nav: leave a visible margin around the panel on very small screens */
+  .mobile-nav {
+    max-height: min(calc(100vh - var(--header-total)), 75vh);
+  }
+}

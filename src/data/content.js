@@ -170,7 +170,7 @@ export const blogPosts = [
     slug: "patient-collections-best-practices",
     title: "Patient Collections Without Damaging Trust",
     excerpt: "How SynovoLabsCare helps practices improve self-pay collections while keeping patient relationships intact.",
-    image: "/images/blog-3.jpg",
+    image: "/images/blog-2.jpg",
     date: "April 30, 2026",
     author: "Sarah Okafor",
     category: "Patient Billing",

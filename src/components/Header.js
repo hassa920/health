@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { brand, navMenus } from "../data/content";
-import Logo from "./Logo";
+import Image from "next/image";
 
 function NavChevron({ open = false }) {
   return (
@@ -59,8 +59,53 @@ export default function Header() {
 
       <div className="header-main">
         <div className="container header-main-inner">
-          <Link href="/" className="brand">
-            <Logo variant="light" />
+
+          {/* ── Brand: logo + name ── */}
+          <Link href="/" className="brand" style={{ display: "flex", alignItems: "center", gap: "14px", textDecoration: "none" }}>
+            {/* <Logo
+              variant="light"
+              style={{
+                height: "52px",
+                width: "auto",
+                flexShrink: 0,
+                display: "block",
+                objectFit: "contain",
+              }}
+            /> */}
+            <Image src="/synovo-logo.png" alt="Synovo Labs Care Logo" width={100} height={40} style={{ height: "52px",
+                width: "auto",
+                flexShrink: 0,
+                display: "block",
+                objectFit: "contain", }} />
+          <span style={{ display: "flex", flexDirection: "column", lineHeight: 1, minWidth: 0 }}>
+  <span
+    className="brand-name-text"
+    style={{
+      color: "#ffffff",
+      fontWeight: 800,
+      fontSize: "1.15rem",
+      letterSpacing: "0.01em",
+      whiteSpace: "nowrap",
+      textShadow: "0 1px 8px rgba(0,0,0,0.18)",
+    }}
+  >
+    {brand.name}
+  </span>
+  <span
+    className="brand-tagline-text"
+    style={{
+      color: "rgba(200, 240, 106, 0.92)",
+      fontWeight: 500,
+      fontSize: "0.7rem",
+      letterSpacing: "0.13em",
+      textTransform: "uppercase",
+      marginTop: "4px",
+      whiteSpace: "nowrap",
+    }}
+  >
+    {brand.tagline}
+  </span>
+</span>
           </Link>
 
           <nav className="desktop-nav" aria-label="Main navigation">
@@ -117,7 +162,6 @@ export default function Header() {
 
       <div className={`mobile-nav${open ? " open" : ""}`}>
         <div className="mobile-nav-inner">
-          <Logo variant="light" size="mobile" className="mobile-nav-logo" />
           {navMenus.map((item) =>
             item.children ? (
               <div key={item.label} className="mobile-accordion">

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { brand, navMenus } from "../data/content";
-import Logo from "./Logo";
+import Image from "next/image";
 
 export default function Footer() {
   const services = navMenus.find((m) => m.label === "Services");
@@ -13,7 +13,8 @@ export default function Footer() {
       <div className="container footer-grid">
         <div className="footer-brand">
           <Link href="/" className="brand brand--footer">
-            <Logo variant="dark" size="footer" />
+            {/* <Logo variant="dark" size="footer" /> */}
+            <Image src="/synovo-logo.png" alt="Synovo Labs Care Logo" width={120} height={40} style={{ objectFit: "contain" }} />
           </Link>
           <p>
             SynovoLabsCare delivers precision medical billing and revenue cycle
